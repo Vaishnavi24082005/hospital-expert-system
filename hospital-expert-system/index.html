@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediExpert — Hospital Expert System</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Georgia&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Global Reset & Base Styles ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f4f1eb;
+      color: #1a1209;
+      min-height: 100vh;
+    }
+
+    /* ── Layout: sidebar + main side by side ── */
+    #app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Reusable Button Styles ── */
+    .btn-primary {
+      background: #1a1209;
+      color: #f4f1eb;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 14px;
+      font-weight: bold;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: #2e2415; }
+
+    .btn-gold {
+      background: #c8a96e;
+      color: #1a1209;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .btn-gold:hover { background: #b5954f; }
+
+    .btn-outline {
+      background: #fffdf8;
+      color: #3a2e1f;
+      border: 1px solid #d4c9b5;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 14px;
+    }
+    .btn-outline:hover { background: #f4f1eb; }
+
+    /* ── Main content area scrolls independently ── */
+    #main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #page-content {
+      flex: 1;
+      padding: 28px 32px;
+      overflow-y: auto;
+    }
+
+    /* ── Scrollbar styling ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f4f1eb; }
+    ::-webkit-scrollbar-thumb { background: #d4c9b5; border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- The entire app renders inside this div -->
+  <div id="app"></div>
+
+  <!-- ══════════════════════════════════════════
+       LOAD ALL JS FILES IN ORDER:
+       1. Data first (needed by everything)
+       2. Components (used inside pages)
+       3. Pages (use data + components)
+       4. App controller (ties it all together)
+  ══════════════════════════════════════════ -->
+
+  <!-- 1. Data -->
+  <script src="src/data/hospitalData.js"></script>
+
+  <!-- 2. Components -->
+  <script src="src/components/Sidebar.js"></script>
+  <script src="src/components/Header.js"></script>
+  <script src="src/components/PatientCard.js"></script>
+
+  <!-- 3. Pages -->
+  <script src="src/pages/Dashboard.js"></script>
+  <script src="src/pages/Diagnosis.js"></script>
+  <script src="src/pages/Appointments.js"></script>
+  <script src="src/pages/Patients.js"></script>
+
+  <!-- 4. App Controller — wires everything together -->
+  <script>
+    // ── Current active page ──
+    let currentPage = "dashboard";
+
+    // ── Navigate to a different page ──
+    function navigateTo(pageId) {
+      currentPage = pageId;
+
+      // Reset diagnosis state when leaving that page
+      if (pageId !== "diagnosis") {
+        selectedSymptoms = [];
+        selectedDept     = "";
+        diagnosisResult  = "";
+        isDiagnosing     = false;
+      }
+
+      renderPage(pageId);
+    }
+
+    // ── Render the full app layout for a given page ──
+    function renderPage(pageId) {
+      currentPage = pageId;
+
+      // Pick the right page content based on the route
+      let pageHTML = "";
+      if (pageId === "dashboard")    pageHTML = DashboardPage();
+      if (pageId === "diagnosis")    pageHTML = DiagnosisPage();
+      if (pageId === "appointments") pageHTML = AppointmentsPage();
+      if (pageId === "patients")     pageHTML = PatientsPage();
+
+      // Build the full layout: sidebar + header + page content
+      document.getElementById("app").innerHTML = `
+        ${Sidebar(pageId)}
+
+        <div id="main-area">
+          ${Header(pageId)}
+          <div id="page-content">
+            ${pageHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    // ── Start the app on the Dashboard ──
+    renderPage("dashboard");
+  </script>
+
+</body>
+</html>
